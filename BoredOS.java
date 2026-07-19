@@ -9,7 +9,8 @@ public class BoredOS {
     private final Map<String, Runnable> commands = new HashMap<>();
 
     public static void main(String[] args) {
-        main os = new main();
+        // FIXED: Instantiated BoredOS instead of 'main'
+        BoredOS os = new BoredOS();
         os.boot();
     }
 
@@ -34,7 +35,7 @@ public class BoredOS {
 
         while (isRunning) {
             // Display prompt similar to a Linux terminal
-            System.out.print("user@mockos:" + currentDirectory + "$ ");
+            System.out.print("user@boredos:" + currentDirectory + "$ ");
             String input = scanner.nextLine().trim();
 
             if (input.isEmpty()) {
@@ -55,7 +56,7 @@ public class BoredOS {
         if (commands.containsKey(command)) {
             commands.get(command).run();
         } else {
-            System.out.println("MockOS: command not found: " + command);
+            System.out.println("BoredOS: command not found: " + command);
         }
     }
 
@@ -70,7 +71,7 @@ public class BoredOS {
     }
 
     private void shutdown() {
-        System.out.println("Shutting down MockOS... Goodbye.");
+        System.out.println("Shutting down BoredOS... Goodbye.");
         isRunning = false;
     }
 }
