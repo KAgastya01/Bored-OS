@@ -1,0 +1,41 @@
+name: BoredOS CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+    - name: Compile Code
+      run: |
+        if [ -f pom.xml ]; then
+          mvn clean compile
+        elif [ -f build.gradle ]; then
+          ./gradlew compileJava
+        else
+          echo "No build tool found. Compiling raw Java files..."
+          javac BoredOS.java
+        fi
+
+    - name: Run Tests
+      run: |
+        if [ -f pom.xml ]; then
+          mvn test
+        elif [ -f build.gradle ]; then
+          ./gradlew test
+        else
+          echo "No automated tests configured for raw Java compilation."
+        fi
