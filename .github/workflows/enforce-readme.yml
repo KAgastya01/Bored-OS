@@ -1,0 +1,37 @@
+name: Enforce README Documentation
+
+on:
+  pull_request:
+    branches: [ "main", "master" ]
+    paths:
+      - 'BoredOS.java' # Only triggers if the core OS file changes
+
+jobs:
+  check-readme:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Check if README was updated
+      id: check_files
+      run: |
+        # Get list of files changed in this Pull Request compared to target branch
+        CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+        
+        echo "Files changed in this PR:"
+        echo "$CHANGED_FILES"
+        
+        # Search the list of changed files for README.md
+        if echo "$CHANGED_FILES" | grep -q "README.md"; then
+          echo "Success: README.md was updated alongside BoredOS.java!"
+          echo "readme_updated=true" >> $GITHUB_ENV
+        else
+          echo "Error: You modified BoredOS.java but forgot to update README.md!"
+          echo "Please update the commands table in README.md before merging."
+          echo "readme_updated=false" >> $GITHUB_ENV
+          exit 1 # Fails the GitHub Action build step
+        fi
